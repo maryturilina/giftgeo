@@ -650,4 +650,583 @@
     }
 
     .submit-btn:hover { background: #354732; }
-    .submit-btn:
+    .submit-btn:active { transform: scale(0.99); }
+
+    .form-feedback {
+      min-height: 20px;
+      font-size: 0.86rem;
+      color: var(--crimson);
+    }
+
+    .form-feedback.is-success {
+      color: var(--pine);
+    }
+
+    .reward-box {
+      display: none;
+      text-align: center;
+      padding: 24px 20px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, #42563f 0%, #324330 100%);
+      color: #f8f2e8;
+      box-shadow: inset 0 0 0 1px rgba(255, 224, 158, 0.28);
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reward-box.visible { display: block; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .reward-star {
+      font-size: 1.4rem;
+      color: var(--gold-glow);
+      margin-bottom: 6px;
+    }
+
+    .reward-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #fff8ea;
+      line-height: 1.15;
+    }
+
+    .reward-note {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: rgba(255, 248, 234, 0.94);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 680px) {
+      :root {
+        --env-size: 122px;
+        --env-big-w: 235px;
+        --env-big-h: 170px;
+        --frame-border: 18px;
+      }
+
+      .board-inner { padding: 40px 16px 44px; }
+      .calendar-rows { gap: 40px; }
+      .pine-corner { width: 145px; top: -15px; left: -16px; }
+    }
+
+    @media (max-width: 470px) {
+      :root {
+        --env-size: 88px;
+        --env-big-w: 196px;
+        --env-big-h: 142px;
+        --frame-border: 14px;
+      }
+
+      body { padding: 18px 10px 30px; }
+      .board-inner { padding: 34px 10px 38px; }
+      .twine-row { gap: 12px; }
+      .clothespin { width: 10px; height: 28px; top: -15px; }
+      .clothespin::before { top: 11px; height: 3px; }
+      .solved-seal { font-size: 0.56rem; padding: 2px 6px; left: 6px; bottom: 6px; }
+      .lock-tag { width: 16px; height: 16px; left: 6px; bottom: 6px; }
+      .modal-card { padding: 28px 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <h1>Новогодний адвент-календарь</h1>
+    <p>Каждый день с 29 декабря по 1 января открывается новый конверт с загадкой</p>
+  </header>
+
+  <div id="testBanner" class="test-banner">Режим проверки (?test=1): все конверты открыты</div>
+
+  <main class="board-wrapper" aria-label="Адвент-календарь">
+    <svg class="pine-corner" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g stroke="#294025" stroke-width="2.4" stroke-linecap="round">
+        <path d="M58 52 C92 38, 134 34, 184 48" stroke="#3c2a1d" stroke-width="3.2"/>
+        <path d="M55 56 C86 64, 128 74, 168 96" stroke="#3c2a1d" stroke-width="2.8"/>
+        <path d="M52 54 C38 86, 28 118, 22 154" stroke="#3c2a1d" stroke-width="3"/>
+        <path d="M56 50 C48 28, 44 14, 46 4" stroke="#3c2a1d" stroke-width="2.5"/>
+      </g>
+      <g stroke-linecap="round">
+        <path d="M74 46 L90 25 M88 43 L106 20 M104 41 L124 18 M122 40 L144 21 M138 41 L160 25 M154 43 L176 32" stroke="#2f4d2a" stroke-width="3"/>
+        <path d="M78 48 L96 63 M96 45 L118 62 M114 43 L138 61 M132 43 L156 60 M150 45 L174 58 M166 47 L189 55" stroke="#233b1f" stroke-width="2.8"/>
+        <path d="M74 61 L96 52 M92 67 L116 58 M110 73 L134 65 M128 80 L152 75 M144 87 L168 85" stroke="#375931" stroke-width="2.8"/>
+        <path d="M72 64 L84 88 M90 70 L104 95 M108 77 L122 103 M126 84 L142 109 M144 91 L160 112" stroke="#20361d" stroke-width="2.7"/>
+        <path d="M47 68 L22 76 M43 84 L16 94 M38 100 L12 112 M33 116 L8 130 M28 132 L6 146" stroke="#2f4d2a" stroke-width="2.8"/>
+        <path d="M48 72 L64 90 M44 88 L59 108 M39 104 L53 126 M34 120 L47 142 M29 136 L40 156" stroke="#22381e" stroke-width="2.7"/>
+        <path d="M52 36 L30 22 M50 24 L28 8 M54 34 L72 16 M50 20 L66 6" stroke="#35552f" stroke-width="2.6"/>
+      </g>
+      <g transform="translate(88 45) rotate(24)">
+        <ellipse cx="0" cy="0" rx="14" ry="19" fill="#5e3a20"/>
+        <path d="M-11 -8 Q0 -2 11 -8 M-13 0 Q0 7 13 0 M-11 8 Q0 14 11 8 M-7 -14 Q0 -9 7 -14" stroke="#8b5c38" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+      <circle cx="116" cy="54" r="6" fill="#9e1f1b"/>
+      <circle cx="114" cy="52" r="1.6" fill="#e58a85" opacity="0.7"/>
+      <circle cx="127" cy="48" r="5.5" fill="#881915"/>
+      <circle cx="125" cy="46" r="1.4" fill="#e58a85" opacity="0.7"/>
+      <circle cx="122" cy="62" r="5.2" fill="#a82420"/>
+      <g stroke="#b69066" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M58 52 C42 36, 26 42, 34 55 C40 64, 52 57, 58 52 Z"/>
+        <path d="M58 52 C74 36, 90 42, 82 55 C76 64, 64 57, 58 52 Z"/>
+        <path d="M58 53 C52 72, 48 92, 44 108"/>
+        <path d="M58 53 C64 72, 70 90, 76 105"/>
+      </g>
+      <circle cx="58" cy="52" r="4.5" fill="#9b754c"/>
+    </svg>
+
+    <div id="fairyLights" class="fairy-lights" aria-hidden="true"></div>
+
+    <div class="board-inner">
+      <div id="calendarRows" class="calendar-rows"></div>
+    </div>
+  </main>
+
+  <footer class="calendar-footer">
+    <span id="progressText">Разгадано: 0 из 4</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="riddleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="modalClose" class="modal-close" type="button" aria-label="Закрыть">&times;</button>
+      <div class="modal-meta">
+        <div id="modalDate" class="modal-date"></div>
+        <div id="modalStep" class="modal-step" style="display: none;"></div>
+      </div>
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <p id="riddleText" class="riddle-text"></p>
+
+      <form id="answerForm" class="answer-form" autocomplete="off">
+        <input
+          id="answerInput"
+          class="answer-input"
+          type="text"
+          placeholder="Введите ваш ответ..."
+          aria-label="Ответ на загадку"
+        />
+        <button class="submit-btn" type="submit">Проверить ответ</button>
+        <div id="formFeedback" class="form-feedback" aria-live="polite"></div>
+      </form>
+
+      <div id="rewardBox" class="reward-box">
+        <div class="reward-star">✦</div>
+        <div class="reward-heading">Забери подарок</div>
+        <p id="rewardNote" class="reward-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      // false — открывшийся день остаётся доступным дальше.
+      // true  — каждый день можно открыть строго только сегодняшнее окно.
+      strictOnlyToday: false,
+      storageKey: 'new_year_advent_4days_2026_2027_v1'
+    };
+
+    const ADVENT_ROWS = [
+      [
+        {
+          id: '2026-12-29',
+          year: 2026,
+          month: 11, // декабрь
+          day: 29,
+          dateLabel: '29 декабря',
+          theme: 'kraft',
+          decor: 'star',
+          title: 'День первый',
+          questions: [
+            {
+              riddle: 'Согласно Евангелию, волхвы принесли это ценное вещество в дар младенцу Иисусу наряду с золотом и смирной. В современном русском языке оно чаще всего упоминается в устойчивом выражении, означающем «еле держится» или «вот-вот сломается». Назовите это вещество.',
+              answers: ['ладан']
+            },
+            {
+              riddle: 'В 1980-х годах участники хип-хоп группы Run-D.M.C. ввели моду на ношение кроссовок Adidas Superstar без НИХ — это была отсылка к тюремным правилам, где ИХ забирают у заключённых. Назовите ИХ.',
+              answers: ['шнурки', 'шнурок']
+            }
+          ],
+          rewardNote: 'Маша отдаст подарок за 2 поцелуя'
+        },
+        {
+          id: '2026-12-30',
+          year: 2026,
+          month: 11, // декабрь
+          day: 30,
+          dateLabel: '30 декабря',
+          theme: 'cream',
+          decor: 'bow',
+          title: 'День второй',
+          questions: [
+            {
+              riddle: 'В 2005 году в нескольких школах Китая фанатские копии этого вымышленного предмета официально запретили, так как ученики начали вписывать туда имена нелюбимых учителей и одноклассников. О чём идёт речь?',
+              answers: ['тетрадь смерти', 'death note']
+            },
+            {
+              riddle: 'В начале XX века философ Михаил Соловьёв отговорил начинающего автора Бориса Бугаева публиковаться под настоящей фамилией, посчитав её слишком грубой и прозаичной. Новый псевдоним, подобранный в духе символизма, должен был олицетворять свет, духовную чистоту и синтез всех красок спектра. Назовите фамилию из этого псевдонима.',
+              answers: ['белый', 'андрей белый']
+            }
+          ],
+          rewardNote: 'Маша отдаст подарок за поглаживание'
+        },
+        {
+          id: '2026-12-31',
+          year: 2026,
+          month: 11, // декабрь
+          day: 31,
+          dateLabel: '31 декабря',
+          theme: 'pine',
+          decor: 'star',
+          title: 'День третий',
+          questions: [
+            {
+              riddle: 'Производители часто размещают ЕЁ прямо на кожуре бананов, яблок или апельсинов. Мало кто знает, что клей на ней, как правило, пищевой, хотя есть саму ЕЁ всё же не рекомендуется. Назовите ЕЁ.',
+              answers: ['наклейка', 'наклейки', 'стикер', 'стикеры']
+            }
+          ],
+          rewardNote: 'Маша отдаст подарок за массаж'
+        }
+      ],
+      [
+        {
+          id: '2027-01-01',
+          year: 2027,
+          month: 0, // январь
+          day: 1,
+          dateLabel: '1 января',
+          theme: 'cream',
+          decor: 'large-finale',
+          isLarge: true,
+          title: 'Главная загадка Нового года',
+          questions: [
+            {
+              riddle: 'Название этого предмета одежды происходит от английского глагола, означающего «потеть»: в XIX веке его рекомендовали носить спортсменам и гребцам для сгонки веса во время тренировок, а позже его популяризировала Коко Шанель. Назовите этот предмет одежды.',
+              answers: ['свитер', 'sweater']
+            }
+          ],
+          rewardNote: 'Маша отдаст подарок просто так в честь Нового года'
+        }
+      ]
+    ];
+
+    const STAR_SVG = (extraClass = '') => `
+      <svg class="decor-star ${extraClass}" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M30 4 L37.8 20.5 L56 23 L42.8 35.6 L46 53.8 L30 45 L14 53.8 L17.2 35.6 L4 23 L22.2 20.5 Z"
+              fill="#e7cda9" stroke="#caa77d" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    `;
+
+    const BOW_SVG = `
+      <svg class="decor-bow" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g stroke="#9b221e" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M55 24 C36 6, 14 14, 22 30 C28 40, 44 33, 55 24 Z"/>
+          <path d="M55 24 C74 6, 96 14, 88 30 C82 40, 66 33, 55 24 Z"/>
+          <path d="M55 26 C46 42, 34 56, 22 64"/>
+          <path d="M55 26 C64 42, 76 56, 88 64"/>
+        </g>
+        <g stroke="#c43a35" stroke-width="1.6" stroke-linecap="round" opacity="0.55">
+          <path d="M52 22 C37 10, 21 15, 26 27"/>
+          <path d="M58 22 C73 10, 89 15, 84 27"/>
+        </g>
+        <ellipse cx="55" cy="24" rx="7" ry="6" fill="#7c1815"/>
+      </svg>
+    `;
+
+    const LOCK_SVG = `
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+    `;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isTestMode = urlParams.get('test') === '1';
+
+    if (isTestMode) {
+      document.getElementById('testBanner').classList.add('visible');
+    }
+
+    const allItems = ADVENT_ROWS.flat();
+    let activeItem = null;
+    let toastTimer = null;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProgress(map) {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(map));
+      } catch {
+        // Игнорируем, если localStorage недоступен
+      }
+    }
+
+    function getStepForItem(item) {
+      const progress = loadProgress();
+      return Number(progress[item.id] || 0);
+    }
+
+    function isItemSolved(item) {
+      return getStepForItem(item) >= item.questions.length;
+    }
+
+    function getDayStatus(item) {
+      if (isTestMode) return 'open';
+
+      const now = new Date();
+      const unlockStart = new Date(item.year, item.month, item.day, 0, 0, 0);
+      const unlockEnd = new Date(item.year, item.month, item.day, 23, 59, 59, 999);
+
+      if (CONFIG.strictOnlyToday) {
+        if (now < unlockStart) return 'future';
+        if (now > unlockEnd) return 'past-locked';
+        return 'open';
+      }
+
+      return now >= unlockStart ? 'open' : 'future';
+    }
+
+    function normalizeAnswer(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/ё/g, 'е')
+        .replace(/[.,!?;:"«»'()\-]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    function renderFairyLights() {
+      const container = document.getElementById('fairyLights');
+      container.innerHTML = '';
+
+      const points = [];
+      for (let i = 0; i < 9; i++) {
+        const x = 8 + i * 10.5;
+        points.push({ x: `${x}%`, y: '10px' });
+        points.push({ x: `${x}%`, y: 'calc(100% - 10px)' });
+      }
+      for (let i = 1; i <= 6; i++) {
+        const y = i * 14.2;
+        points.push({ x: '10px', y: `${y}%` });
+        points.push({ x: 'calc(100% - 10px)', y: `${y}%` });
+      }
+
+      points.forEach((pt, idx) => {
+        const bulb = document.createElement('span');
+        bulb.className = 'light-bulb';
+        bulb.style.left = pt.x;
+        bulb.style.top = pt.y;
+        bulb.style.setProperty('--dur', `${2.6 + (idx % 5) * 0.55}s`);
+        bulb.style.setProperty('--delay', `${(idx * 0.37) % 3}s`);
+        container.appendChild(bulb);
+      });
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById('calendarRows');
+      container.innerHTML = '';
+
+      let solvedCount = 0;
+
+      ADVENT_ROWS.forEach((row) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'twine-row';
+
+        row.forEach((item) => {
+          const status = getDayStatus(item);
+          const solved = isItemSolved(item);
+          if (solved) solvedCount++;
+
+          const isLocked = status !== 'open' && !solved;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'envelope',
+            `theme-${item.theme}`,
+            item.isLarge ? 'envelope--large' : '',
+            isLocked ? 'is-locked' : '',
+            solved ? 'is-solved' : ''
+          ].filter(Boolean).join(' ');
+
+          btn.setAttribute('aria-label', `${item.dateLabel}${isLocked ? ' — пока закрыто' : ''}`);
+
+          const pinsHtml = item.isLarge
+            ? '<span class="clothespin clothespin--left"></span><span class="clothespin clothespin--right"></span>'
+            : '<span class="clothespin"></span>';
+
+          let decorHtml = '';
+          if (item.decor === 'star') decorHtml = STAR_SVG();
+          if (item.decor === 'bow') decorHtml = BOW_SVG;
+          if (item.decor === 'large-finale') {
+            decorHtml = BOW_SVG + STAR_SVG('decor-star--left') + STAR_SVG('decor-star--right-lg');
+          }
+
+          const badgeHtml = solved
+            ? '<span class="solved-seal">Подарок</span>'
+            : (isLocked ? `<span class="lock-tag">${LOCK_SVG}</span>` : '');
+
+          btn.innerHTML = `
+            ${pinsHtml}
+            <div class="env-body">
+              <div class="env-flap-wrap">
+                <div class="env-flap"></div>
+              </div>
+              <span class="env-number">${item.day}</span>
+              ${decorHtml}
+              ${badgeHtml}
+            </div>
+          `;
+
+          btn.addEventListener('click', () => handleEnvelopeClick(item, btn, status, solved));
+          rowEl.appendChild(btn);
+        });
+
+        container.appendChild(rowEl);
+      });
+
+      document.getElementById('progressText').textContent =
+        `Разгадано: ${solvedCount} из ${allItems.length}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 2800);
+    }
+
+    function handleEnvelopeClick(item, btnEl, status, solved) {
+      if (status !== 'open' && !solved) {
+        btnEl.classList.remove('is-shaking');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('is-shaking');
+
+        if (status === 'future') {
+          showToast(`Конверт откроется ${item.dateLabel}`);
+        } else {
+          showToast(`День для этого конверта (${item.dateLabel}) уже прошёл`);
+        }
+        return;
+      }
+
+      openModal(item);
+    }
+
+    const modal = document.getElementById('riddleModal');
+    const modalDate = document.getElementById('modalDate');
+    const modalStep = document.getElementById('modalStep');
+    const modalTitle = document.getElementById('modalTitle');
+    const riddleText = document.getElementById('riddleText');
+    const answerForm = document.getElementById('answerForm');
+    const answerInput = document.getElementById('answerInput');
+    const formFeedback = document.getElementById('formFeedback');
+    const rewardBox = document.getElementById('rewardBox');
+    const rewardNote = document.getElementById('rewardNote');
+
+    function renderModalContent(item, noticeText = '') {
+      const step = getStepForItem(item);
+      const total = item.questions.length;
+      const solved = step >= total;
+
+      modalDate.textContent = item.dateLabel;
+      modalTitle.textContent = item.title;
+      answerInput.value = '';
+      formFeedback.textContent = noticeText;
+      formFeedback.classList.toggle('is-success', Boolean(noticeText));
+
+      if (solved) {
+        modalStep.style.display = 'none';
+        riddleText.style.display = 'none';
+        answerForm.style.display = 'none';
+        rewardNote.textContent = item.rewardNote || '';
+        rewardBox.classList.add('visible');
+      } else {
+        const currentQuestion = item.questions[step];
+        if (total > 1) {
+          modalStep.textContent = `Загадка ${step + 1} из ${total}`;
+          modalStep.style.display = 'inline-block';
+        } else {
+          modalStep.style.display = 'none';
+        }
+
+        riddleText.style.display = 'block';
+        riddleText.textContent = currentQuestion.riddle;
+        answerForm.style.display = 'flex';
+        rewardBox.classList.remove('visible');
+        setTimeout(() => answerInput.focus(), 100);
+      }
+    }
+
+    function openModal(item) {
+      activeItem = item;
+      renderModalContent(item);
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      activeItem = null;
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    answerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeItem) return;
+
+      const step = getStepForItem(activeItem);
+      const currentQuestion = activeItem.questions[step];
+      if (!currentQuestion) return;
+
+      const userValue = normalizeAnswer(answerInput.value);
+      if (!userValue) {
+        formFeedback.classList.remove('is-success');
+        formFeedback.textContent = 'Напишите ответ в поле выше.';
+        return;
+      }
+
+      const validAnswers = currentQuestion.answers.map(normalizeAnswer);
+
+      if (validAnswers.includes(userValue)) {
+        const progress = loadProgress();
+        progress[activeItem.id] = step + 1;
+        saveProgress(progress);
+
+        if (step + 1 < activeItem.questions.length) {
+          renderModalContent(activeItem, 'Верно! А теперь вторая загадка.');
+        } else {
+          renderModalContent(activeItem);
+        }
+        renderCalendar();
+      } else {
+        formFeedback.classList.remove('is-success');
+        formFeedback.textContent = 'Не совсем так — попробуйте ещё раз.';
+        answerInput.select();
+      }
+    });
+
+    renderFairyLights();
+    renderCalendar();
+  </script>
+</body>
+</html>
