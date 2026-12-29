@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний адвент-календарь</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #e5dccf;
+      --wall-bg: #efe6d8;
+      --wood-light: #b68452;
+      --wood-mid: #926236;
+      --wood-dark: #694220;
+
+      --kraft: #b6895e;
+      --kraft-flap: #a67a50;
+      --cream: #f4ede2;
+      --cream-flap: #eae1d2;
+      --pine: #42563f;
+      --pine-flap: #374934;
+
+      --crimson: #9b221e;
+      --crimson-dark: #6e1512;
+      --star-wood: #e7cda9;
+      --ink: #2b241e;
+      --ink-muted: #6e6256;
+      --gold-glow: #ffe09e;
+
+      --env-size: 162px;
+      --env-31-w: 290px;
+      --env-31-h: 205px;
+      --frame-border: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 18%, #f4ede2 0%, var(--bg-outer) 65%, #d6c8b6 100%);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 40px;
+      overflow-x: hidden;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 22px;
+      max-width: 680px;
+    }
+
+    .page-header h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      letter-spacing: 0.03em;
+      color: #3a2b1e;
+      line-height: 1.15;
+    }
+
+    .page-header p {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      font-weight: 300;
+    }
+
+    .test-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(66, 86, 63, 0.12);
+      color: var(--pine);
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+    }
+
+    .test-banner.visible {
+      display: inline-block;
+    }
+
+    /* Деревянная рама */
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      padding: var(--frame-border);
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 2px,
+          rgba(40, 20, 5, 0.06) 2px,
+          rgba(40, 20, 5, 0.06) 6px
+        ),
+        linear-gradient(135deg, var(--wood-light) 0%, var(--wood-mid) 48%, var(--wood-dark) 100%);
+      box-shadow:
+        0 26px 60px rgba(48, 31, 16, 0.28),
+        0 8px 20px rgba(48, 31, 16, 0.18),
+        inset 0 2px 3px rgba(255, 236, 206, 0.35),
+        inset 0 -3px 5px rgba(44, 24, 8, 0.45);
+    }
+
+    /* Внутренняя стена */
+    .board-inner {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 245, 224, 0.55) 0%, transparent 65%),
+        radial-gradient(ellipse at 50% 100%, rgba(160, 130, 95, 0.14) 0%, transparent 60%),
+        var(--wall-bg);
+      padding: 46px 26px 52px;
+      border-radius: 2px;
+      box-shadow:
+        inset 0 4px 16px rgba(56, 36, 18, 0.24),
+        inset 0 0 0 1px rgba(105, 66, 32, 0.22);
+      overflow: hidden;
+    }
+
+    .board-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(120, 95, 70, 0.25) 0.7px, transparent 0.7px);
+      background-size: 16px 16px;
+    }
+
+    /* Еловая ветка в левом верхнем углу */
+    .pine-corner {
+      position: absolute;
+      top: -22px;
+      left: -24px;
+      width: 205px;
+      height: auto;
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(3px 8px 9px rgba(34, 22, 12, 0.35));
+    }
+
+    /* Гирлянда на раме */
+    .fairy-lights {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .light-bulb {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff7dc;
+      transform: translate(-50%, -50%);
+      box-shadow:
+        0 0 6px 2px rgba(255, 224, 150, 0.95),
+        0 0 16px 5px rgba(255, 195, 95, 0.65),
+        0 0 28px 9px rgba(255, 174, 66, 0.3);
+      animation: twinkle var(--dur, 3.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: translate(-50%, -50%) scale(0.84);
+      }
+    }
+
+    /* Ряды с бечёвкой */
+    .calendar-rows {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .twine-row {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: clamp(16px, 4vw, 44px);
+      padding-top: 12px;
+    }
+
+    .twine-row::before {
+      content: "";
+      position: absolute;
+      top: 13px;
+      left: -30px;
+      right: -30px;
+      height: 3px;
+      background:
+        repeating-linear-gradient(
+          65deg,
+          #9f7c54 0px,
+          #9f7c54 4px,
+          #7f5e3a 4px,
+          #7f5e3a 7px
+        );
+      box-shadow: 0 2px 3px rgba(56, 36, 18, 0.25);
+      z-index: 1;
+    }
+
+    /* Конверт */
+    .envelope {
+      position: relative;
+      width: var(--env-size);
+      height: var(--env-size);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      z-index: 2;
+      transform-origin: top center;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+
+    .envelope--large {
+      width: var(--env-31-w);
+      height: var(--env-31-h);
+    }
+
+    .envelope:hover:not(.is-locked),
+    .envelope:focus-visible:not(.is-locked) {
+      transform: translateY(-4px) rotate(-1.2deg);
+      outline: none;
+    }
+
+    .envelope--large:hover:not(.is-locked),
+    .envelope--large:focus-visible:not(.is-locked) {
+      transform: translateY(-5px) scale(1.015);
+    }
+
+    .envelope.is-locked {
+      cursor: not-allowed;
+    }
+
+    .envelope.is-locked .env-body {
+      filter: saturate(0.84) brightness(0.97);
+    }
+
+    .envelope.is-shaking {
+      animation: gentleShake 0.42s ease-in-out;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-3deg); }
+      45% { transform: rotate(3deg); }
+      70% { transform: rotate(-1.8deg); }
+      88% { transform: rotate(1.2deg); }
+    }
+
+    /* Деревянная прищепка */
+    .clothespin {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 36px;
+      z-index: 6;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #9d6f43 0%, #c69a6b 48%, #a17448 100%);
+      box-shadow:
+        1px 3px 5px rgba(42, 24, 10, 0.35),
+        inset 0 1px 0 rgba(255, 238, 214, 0.4);
+      pointer-events: none;
+    }
+
+    .clothespin::before {
+      content: "";
+      position: absolute;
+      top: 15px;
+      left: -1px;
+      right: -1px;
+      height: 4px;
+      background: linear-gradient(90deg, #746d66, #b7b0a7, #6d665f);
+      border-radius: 1px;
+    }
+
+    .clothespin::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 50%;
+      width: 1px;
+      background: rgba(65, 38, 16, 0.28);
+    }
+
+    .envelope--large .clothespin--left {
+      left: 26%;
+    }
+
+    .envelope--large .clothespin--right {
+      left: 74%;
+    }
+
+    /* Тело конверта */
+    .env-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow:
+        0 10px 20px rgba(54, 35, 18, 0.22),
+        0 3px 6px rgba(54, 35, 18, 0.14);
+      transition: box-shadow 0.3s ease, filter 0.3s ease;
+    }
+
+    .envelope:hover:not(.is-locked) .env-body {
+      box-shadow:
+        0 16px 28px rgba(54, 35, 18, 0.28),
+        0 0 18px rgba(255, 221, 148, 0.25);
+    }
+
+    .env-body::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.05) 100%);
+    }
+
+    /* Цветовые темы конвертов */
+    .theme-kraft .env-body { background-color: var(--kraft); }
+    .theme-kraft .env-flap { background-color: var(--kraft-flap); }
+    .theme-kraft .env-number { color: #2f2014; }
+
+    .theme-cream .env-body { background-color: var(--cream); }
+    .theme-cream .env-flap { background-color: var(--cream-flap); }
+    .theme-cream .env-number { color: #2f261e; }
+
+    .theme-pine .env-body { background-color: var(--pine); }
+    .theme-pine .env-flap { background-color: var(--pine-flap); }
+    .theme-pine .env-number { color: #ece4d6; }
+
+    /* Верхний треугольный клапан */
+    .env-flap-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      filter: drop-shadow(0 3px 3px rgba(32, 20, 10, 0.22));
+      z-index: 2;
+    }
+
+    .env-flap {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+    }
+
+    /* Число на клапане */
+    .env-number {
+      position: absolute;
+      top: 17%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(1.8rem, 3.2vw, 2.35rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    .envelope--large .env-number {
+      top: 15%;
+      font-size: clamp(2.5rem, 4.4vw, 3.4rem);
+    }
+
+    /* Декор: деревянная звёздочка */
+    .decor-star {
+      position: absolute;
+      right: 12%;
+      bottom: 11%;
+      width: 22%;
+      height: auto;
+      z-index: 4;
+      filter: drop-shadow(1px 2px 2px rgba(35, 22, 10, 0.3));
+      pointer-events: none;
+    }
+
+    .decor-star--left {
+      right: auto;
+      left: 11%;
+      bottom: 13%;
+      width: 13%;
+      transform: rotate(-14deg);
+    }
+
+    .decor-star--right-lg {
+      right: 11%;
+      bottom: 13%;
+      width: 13%;
+      transform: rotate(12deg);
+    }
+
+    /* Декор: красный бантик из нити */
+    .decor-bow {
+      position: absolute;
+      left: 50%;
+      bottom: 13%;
+      transform: translateX(-50%);
+      width: 44%;
+      height: auto;
+      z-index: 4;
+      filter: drop-shadow(0 3px 3px rgba(40, 15, 10, 0.32));
+      pointer-events: none;
+    }
+
+    .envelope--large .decor-bow {
+      width: 34%;
+      bottom: 10%;
+    }
+
+    /* Индикатор закрытого дня */
+    .lock-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 9px;
+      z-index: 5;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(43, 36, 30, 0.42);
+      color: #f6efe4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .theme-cream .lock-tag {
+      background: rgba(74, 58, 42, 0.22);
+      color: #4a3a2a;
+    }
+
+    /* Бейдж «Подарок» */
+    .solved-seal {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 5;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(155, 34, 30, 0.9);
+      color: #fdf7ef;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(45, 16, 12, 0.3);
+      pointer-events: none;
+    }
+
+    /* Нижняя строка прогресса */
+    .calendar-footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    /* Уведомление для закрытых дней */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #33271e;
+      color: #f7efe4;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 28px rgba(32, 20, 10, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      text-align: center;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Модальное окно загадки */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 22, 15, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      background: #f7f1e7;
+      border-radius: 8px;
+      padding: 34px 30px 30px;
+      box-shadow:
+        0 28px 64px rgba(24, 15, 8, 0.36),
+        inset 0 0 0 1px rgba(146, 98, 54, 0.2);
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 1.4rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(146, 98, 54, 0.12);
+      color: var(--ink);
+    }
+
+    .modal-date {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--pine);
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 18px;
+      line-height: 1.15;
+    }
+
+    .riddle-text {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #3a3129;
+      white-space: pre-line;
+      margin-bottom: 24px;
+      padding-left: 14px;
+      border-left: 2px solid rgba(155, 34, 30, 0.45);
+    }
+
+    .answer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid rgba(122, 95, 68, 0.35);
+      border-radius: 6px;
+      background: #fdfaf5;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.98rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .answer-input:focus {
+      outline: none;
+      border-color: var(--pine);
+      box-shadow: 0 0 0 3px rgba(66, 86, 63, 0.14);
+    }
+
+    .submit-btn {
+      padding: 13px 18px;
+      border: none;
+      border-radius: 6px;
+      background: var(--pine);
+      color: #f7f1e7;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background: #354732;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.99);
+    }
+
+    .form-feedback {
+      min-height: 20px;
+      font-size: 0.86rem;
+      color: var(--crimson);
+    }
+
+    /* Блок «Забери подарок» */
+    .reward-box {
+      display: none;
+      text-align: center;
+      padding: 24px 20px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, #42563f 0%, #324330 100%);
+      color: #f8f2e8;
+      box-shadow: inset 0 0 0 1px rgba(255, 224, 158, 0.28);
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reward-box.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .reward-star {
+      font-size: 1.4rem;
+      color: var(--gold-glow);
+      margin-bottom: 6px;
+    }
+
+    .reward-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #fff8ea;
+      line-height: 1.15;
+    }
+
+    .reward-note {
+      margin-top: 10px;
+      font-size: 1rem;
+      font-weight: 400;
+      color: rgba(255, 248, 234, 0.94);
+      line-height: 1.5;
+    }
+
+    /* Адаптив под мобильные экраны */
+    @media (max-width: 680px) {
+      :root {
+        --env-size: 122px;
+        --env-31-w: 235px;
+        --env-31-h: 170px;
+        --frame-border: 18px;
+      }
+
+      .board-inner {
+        padding: 38px 16px 42px;
+      }
+
+      .calendar-rows {
+        gap: 38px;
+      }
+
+      .pine-corner {
+        width: 145px;
+        top: -15px;
+        left: -16px;
+      }
+    }
+
+    @media (max-width: 470px) {
+      :root {
+        --env-size: 88px;
+        --env-31-w: 196px;
+        --env-31-h: 142px;
+        --frame-border: 14px;
+      }
+
+      body {
+        padding: 18px 10px 30px;
+      }
+
+      .board-inner {
+        padding: 34px 10px 36px;
+      }
+
+      .twine-row {
+        gap: 12px;
+      }
+
+      .clothespin {
+        width: 10px;
+        height: 28px;
+        top: -15px;
+      }
+
+      .clothespin::before {
+        top: 11px;
+        height: 3px;
+      }
+
+      .solved-seal {
+        font-size: 0.56rem;
+        padding: 2px 6px;
+        left: 6px;
+        bottom: 6px;
+      }
+
+      .lock-tag {
+        width: 16px;
+        height: 16px;
+        left: 6px;
+        bottom: 6px;
+      }
+
+      .modal-card {
+        padding: 28px 20px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <h1>Новогодний адвент-календарь</h1>
+    <p>Каждый день с 26 по 31 декабря открывается новый конверт с загадкой</p>
+  </header>
+
+  <div id="testBanner" class="test-banner">Режим предпросмотра: все окошки открыты для проверки</div>
+
+  <main class="board-wrapper" aria-label="Адвент-календарь">
+    <!-- Еловая ветка с шишкой и ягодами -->
+    <svg class="pine-corner" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g stroke="#294025" stroke-width="2.4" stroke-linecap="round">
+        <path d="M58 52 C92 38, 134 34, 184 48" stroke="#3c2a1d" stroke-width="3.2"/>
+        <path d="M55 56 C86 64, 128 74, 168 96" stroke="#3c2a1d" stroke-width="2.8"/>
+        <path d="M52 54 C38 86, 28 118, 22 154" stroke="#3c2a1d" stroke-width="3"/>
+        <path d="M56 50 C48 28, 44 14, 46 4" stroke="#3c2a1d" stroke-width="2.5"/>
+      </g>
+      <g stroke-linecap="round">
+        <path d="M74 46 L90 25 M88 43 L106 20 M104 41 L124 18 M122 40 L144 21 M138 41 L160 25 M154 43 L176 32" stroke="#2f4d2a" stroke-width="3"/>
+        <path d="M78 48 L96 63 M96 45 L118 62 M114 43 L138 61 M132 43 L156 60 M150 45 L174 58 M166 47 L189 55" stroke="#233b1f" stroke-width="2.8"/>
+        <path d="M74 61 L96 52 M92 67 L116 58 M110 73 L134 65 M128 80 L152 75 M144 87 L168 85" stroke="#375931" stroke-width="2.8"/>
+        <path d="M72 64 L84 88 M90 70 L104 95 M108 77 L122 103 M126 84 L142 109 M144 91 L160 112" stroke="#20361d" stroke-width="2.7"/>
+        <path d="M47 68 L22 76 M43 84 L16 94 M38 100 L12 112 M33 116 L8 130 M28 132 L6 146" stroke="#2f4d2a" stroke-width="2.8"/>
+        <path d="M48 72 L64 90 M44 88 L59 108 M39 104 L53 126 M34 120 L47 142 M29 136 L40 156" stroke="#22381e" stroke-width="2.7"/>
+        <path d="M52 36 L30 22 M50 24 L28 8 M54 34 L72 16 M50 20 L66 6" stroke="#35552f" stroke-width="2.6"/>
+      </g>
+      <g transform="translate(88 45) rotate(24)">
+        <ellipse cx="0" cy="0" rx="14" ry="19" fill="#5e3a20"/>
+        <path d="M-11 -8 Q0 -2 11 -8 M-13 0 Q0 7 13 0 M-11 8 Q0 14 11 8 M-7 -14 Q0 -9 7 -14" stroke="#8b5c38" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+      <circle cx="116" cy="54" r="6" fill="#9e1f1b"/>
+      <circle cx="114" cy="52" r="1.6" fill="#e58a85" opacity="0.7"/>
+      <circle cx="127" cy="48" r="5.5" fill="#881915"/>
+      <circle cx="125" cy="46" r="1.4" fill="#e58a85" opacity="0.7"/>
+      <circle cx="122" cy="62" r="5.2" fill="#a82420"/>
+      <g stroke="#b69066" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M58 52 C42 36, 26 42, 34 55 C40 64, 52 57, 58 52 Z"/>
+        <path d="M58 52 C74 36, 90 42, 82 55 C76 64, 64 57, 58 52 Z"/>
+        <path d="M58 53 C52 72, 48 92, 44 108"/>
+        <path d="M58 53 C64 72, 70 90, 76 105"/>
+      </g>
+      <circle cx="58" cy="52" r="4.5" fill="#9b754c"/>
+    </svg>
+
+    <!-- Гирлянда -->
+    <div id="fairyLights" class="fairy-lights" aria-hidden="true"></div>
+
+    <!-- Внутренняя доска с рядами конвертов -->
+    <div class="board-inner">
+      <div id="calendarRows" class="calendar-rows"></div>
+    </div>
+  </main>
+
+  <footer class="calendar-footer">
+    <span id="progressText">Разгадано: 0 из 6</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Модальное окно с загадкой -->
+  <div id="riddleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="modalClose" class="modal-close" type="button" aria-label="Закрыть">&times;</button>
+      <div id="modalDate" class="modal-date"></div>
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <p id="riddleText" class="riddle-text"></p>
+
+      <form id="answerForm" class="answer-form" autocomplete="off">
+        <input
+          id="answerInput"
+          class="answer-input"
+          type="text"
+          placeholder="Введите ваш ответ..."
+          aria-label="Ответ на загадку"
+        />
+        <button class="submit-btn" type="submit">Проверить ответ</button>
+        <div id="formFeedback" class="form-feedback" aria-live="polite"></div>
+      </form>
+
+      <div id="rewardBox" class="reward-box">
+        <div class="reward-star">✦</div>
+        <div class="reward-heading">Забери подарок</div>
+        <p id="rewardNote" class="reward-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       НАСТРОЙКИ КАЛЕНДАРЯ
+       ============================================================ */
+    const CONFIG = {
+      year: 2026,
+      month: 11, // 11 = декабрь
+
+      // false — окошко открывается в свой день и остаётся доступным в следующие дни.
+      // true  — каждый день можно открыть строго только сегодняшнее окошко.
+      strictOnlyToday: false,
+
+      // true — временно открыть все окошки (или добавьте ?test=1 в конец ссылки).
+      testMode: false,
+
+      storageKey: 'new_year_advent_2026_solved_v2'
+    };
+
+    /* ============================================================
+       ЗАГАДКИ, ОТВЕТЫ И ПОДАРКИ (26–31 ДЕКАБРЯ)
+       ============================================================ */
+    const ADVENT_ROWS = [
+      [
+        {
+          day: 26,
+          theme: 'kraft',
+          decor: 'star',
+          title: 'Загадка № 1',
+          riddle: 'В 2005 году в нескольких школах Китая фанатские копии этого вымышленного предмета официально запретили, так как ученики начали вписывать туда имена нелюбимых учителей и одноклассников. О чём идёт речь?',
+          answers: ['тетрадь смерти', 'death note'],
+          rewardNote: 'Маша отдаст подарок за один поцелуй'
+        },
+        {
+          day: 27,
+          theme: 'cream',
+          decor: 'bow',
+          title: 'Загадка № 2',
+          riddle: 'В начале XX века философ Михаил Соловьёв отговорил начинающего автора Бориса Бугаева публиковаться под настоящей фамилией, посчитав её слишком грубой и прозаичной. Новый псевдоним, подобранный в духе символизма, должен был олицетворять свет, духовную чистоту и синтез всех красок спектра. Назовите фамилию из этого псевдонима.',
+          answers: ['белый', 'андрей белый'],
+          rewardNote: 'Маша отдаст подарок за комплимент'
+        },
+        {
+          day: 28,
+          theme: 'pine',
+          decor: 'star',
+          title: 'Загадка № 3',
+          riddle: 'Согласно Евангелию, волхвы принесли это ценное вещество в дар младенцу Иисусу наряду с золотом и смирной. В современном русском языке оно чаще всего упоминается в устойчивом выражении, означающем «еле держится» или «вот-вот сломается». Назовите это вещество.',
+          answers: ['ладан'],
+          rewardNote: 'Маша отдаст подарок за 2 поцелуя'
+        }
+      ],
+      [
+        {
+          day: 29,
+          theme: 'pine',
+          decor: 'bow',
+          title: 'Загадка № 4',
+          riddle: 'Производители часто размещают ЕЁ прямо на кожуре бананов, яблок или апельсинов. Мало кто знает, что клей на ней, как правило, пищевой, хотя есть саму ЕЁ всё же не рекомендуется. Назовите ЕЁ.',
+          answers: ['наклейка', 'наклейки', 'стикер', 'стикеры'],
+          rewardNote: 'Маша отдаст подарок за поглаживание'
+        },
+        {
+          day: 30,
+          theme: 'kraft',
+          decor: 'star',
+          title: 'Загадка № 5',
+          riddle: 'В 1980-х годах участники хип-хоп группы Run-D.M.C. ввели моду на ношение кроссовок Adidas Superstar без НИХ — это была отсылка к тюремным правилам, где ИХ забирают у заключённых. Назовите ИХ.',
+          answers: ['шнурки', 'шнурок'],
+          rewardNote: 'Маша отдаст подарок за массаж шеи'
+        }
+      ],
+      [
+        {
+          day: 31,
+          theme: 'cream',
+          decor: 'large-finale',
+          isLarge: true,
+          title: 'Главная загадка года',
+          riddle: 'Название этого предмета одежды происходит от английского глагола, означающего «потеть»: в XIX веке его рекомендовали носить спортсменам и гребцам для сгонки веса во время тренировок, а позже его популяризировала Коко Шанель. Назовите этот предмет одежды.',
+          answers: ['свитер', 'sweater'],
+          rewardNote: 'Маша отдаст подарок просто так в честь Нового года'
+        }
+      ]
+    ];
+
+    /* ============================================================
+       ВСПОМОГАТЕЛЬНЫЕ SVG ДЛЯ ДЕКОРА КОНВЕРТОВ
+       ============================================================ */
+    const STAR_SVG = (extraClass = '') => `
+      <svg class="decor-star ${extraClass}" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M30 4 L37.8 20.5 L56 23 L42.8 35.6 L46 53.8 L30 45 L14 53.8 L17.2 35.6 L4 23 L22.2 20.5 Z"
+              fill="#e7cda9" stroke="#caa77d" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    `;
+
+    const BOW_SVG = `
+      <svg class="decor-bow" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g stroke="#9b221e" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M55 24 C36 6, 14 14, 22 30 C28 40, 44 33, 55 24 Z"/>
+          <path d="M55 24 C74 6, 96 14, 88 30 C82 40, 66 33, 55 24 Z"/>
+          <path d="M55 26 C46 42, 34 56, 22 64"/>
+          <path d="M55 26 C64 42, 76 56, 88 64"/>
+        </g>
+        <g stroke="#c43a35" stroke-width="1.6" stroke-linecap="round" opacity="0.55">
+          <path d="M52 22 C37 10, 21 15, 26 27"/>
+          <path d="M58 22 C73 10, 89 15, 84 27"/>
+        </g>
+        <ellipse cx="55" cy="24" rx="7" ry="6" fill="#7c1815"/>
+      </svg>
+    `;
+
+    const LOCK_SVG = `
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+    `;
+
+    /* ============================================================
+       ЛОГИКА СОСТОЯНИЯ И ДАТ
+       ============================================================ */
+    const urlParams = new URLSearchParams(window.location.search);
+    const isTestMode = CONFIG.testMode || urlParams.get('test') === '1';
+
+    if (isTestMode) {
+      document.getElementById('testBanner').classList.add('visible');
+    }
+
+    const allItems = ADVENT_ROWS.flat();
+    let activeItem = null;
+    let toastTimer = null;
+
+    function getSolvedDays() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function markDaySolved(day) {
+      const solved = new Set(getSolvedDays());
+      solved.add(day);
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify([...solved]));
+      } catch {
+        // Игнорируем, если localStorage недоступен
+      }
+    }
+
+    function getDayStatus(day) {
+      if (isTestMode) return 'open';
+
+      const now = new Date();
+      const unlockStart = new Date(CONFIG.year, CONFIG.month, day, 0, 0, 0);
+      const unlockEnd = new Date(CONFIG.year, CONFIG.month, day, 23, 59, 59, 999);
+
+      if (CONFIG.strictOnlyToday) {
+        if (now < unlockStart) return 'future';
+        if (now > unlockEnd) return 'past-locked';
+        return 'open';
+      }
+
+      return now >= unlockStart ? 'open' : 'future';
+    }
+
+    function normalizeAnswer(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/ё/g, 'е')
+        .replace(/[.,!?;:"«»'()\-]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    /* ============================================================
+       ОТРИСОВКА ГИРЛЯНДЫ И КОНВЕРТОВ
+       ============================================================ */
+    function renderFairyLights() {
+      const container = document.getElementById('fairyLights');
+      container.innerHTML = '';
+
+      const points = [];
+      for (let i = 0; i < 9; i++) {
+        const x = 8 + i * 10.5;
+        points.push({ x: `${x}%`, y: '10px' });
+        points.push({ x: `${x}%`, y: 'calc(100% - 10px)' });
+      }
+      for (let i = 1; i <= 7; i++) {
+        const y = i * 12.5;
+        points.push({ x: '10px', y: `${y}%` });
+        points.push({ x: 'calc(100% - 10px)', y: `${y}%` });
+      }
+
+      points.forEach((pt, idx) => {
+        const bulb = document.createElement('span');
+        bulb.className = 'light-bulb';
+        bulb.style.left = pt.x;
+        bulb.style.top = pt.y;
+        bulb.style.setProperty('--dur', `${2.6 + (idx % 5) * 0.55}s`);
+        bulb.style.setProperty('--delay', `${(idx * 0.37) % 3}s`);
+        container.appendChild(bulb);
+      });
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById('calendarRows');
+      const solvedDays = getSolvedDays();
+      container.innerHTML = '';
+
+      ADVENT_ROWS.forEach((row) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'twine-row';
+
+        row.forEach((item) => {
+          const status = getDayStatus(item.day);
+          const isSolved = solvedDays.includes(item.day);
+          const isLocked = status !== 'open' && !isSolved;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'envelope',
+            `theme-${item.theme}`,
+            item.isLarge ? 'envelope--large' : '',
+            isLocked ? 'is-locked' : '',
+            isSolved ? 'is-solved' : ''
+          ].filter(Boolean).join(' ');
+
+          btn.setAttribute('aria-label', `${item.day} декабря${isLocked ? ' — пока закрыто' : ''}`);
+
+          const pinsHtml = item.isLarge
+            ? '<span class="clothespin clothespin--left"></span><span class="clothespin clothespin--right"></span>'
+            : '<span class="clothespin"></span>';
+
+          let decorHtml = '';
+          if (item.decor === 'star') decorHtml = STAR_SVG();
+          if (item.decor === 'bow') decorHtml = BOW_SVG;
+          if (item.decor === 'large-finale') {
+            decorHtml = BOW_SVG + STAR_SVG('decor-star--left') + STAR_SVG('decor-star--right-lg');
+          }
+
+          const badgeHtml = isSolved
+            ? '<span class="solved-seal">Подарок</span>'
+            : (isLocked ? `<span class="lock-tag">${LOCK_SVG}</span>` : '');
+
+          btn.innerHTML = `
+            ${pinsHtml}
+            <div class="env-body">
+              <div class="env-flap-wrap">
+                <div class="env-flap"></div>
+              </div>
+              <span class="env-number">${item.day}</span>
+              ${decorHtml}
+              ${badgeHtml}
+            </div>
+          `;
+
+          btn.addEventListener('click', () => handleEnvelopeClick(item, btn, status, isSolved));
+          rowEl.appendChild(btn);
+        });
+
+        container.appendChild(rowEl);
+      });
+
+      document.getElementById('progressText').textContent =
+        `Разгадано: ${solvedDays.length} из ${allItems.length}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 2800);
+    }
+
+    function handleEnvelopeClick(item, btnEl, status, isSolved) {
+      if (status !== 'open' && !isSolved) {
+        btnEl.classList.remove('is-shaking');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('is-shaking');
+
+        if (status === 'future') {
+          showToast(`Конверт откроется ${item.day} декабря`);
+        } else {
+          showToast(`День для этого конверта (${item.day} декабря) уже прошёл`);
+        }
+        return;
+      }
+
+      openModal(item, isSolved);
+    }
+
+    /* ============================================================
+       МОДАЛЬНОЕ ОКНО ЗАГАДКИ
+       ============================================================ */
+    const modal = document.getElementById('riddleModal');
+    const modalDate = document.getElementById('modalDate');
+    const modalTitle = document.getElementById('modalTitle');
+    const riddleText = document.getElementById('riddleText');
+    const answerForm = document.getElementById('answerForm');
+    const answerInput = document.getElementById('answerInput');
+    const formFeedback = document.getElementById('formFeedback');
+    const rewardBox = document.getElementById('rewardBox');
+    const rewardNote = document.getElementById('rewardNote');
+
+    function openModal(item, isSolved) {
+      activeItem = item;
+      modalDate.textContent = `${item.day} декабря`;
+      modalTitle.textContent = item.title;
+      riddleText.textContent = item.riddle;
+      formFeedback.textContent = '';
+      answerInput.value = '';
+
+      if (isSolved) {
+        answerForm.style.display = 'none';
+        rewardBox.classList.add('visible');
+        rewardNote.textContent = item.rewardNote || '';
+      } else {
+        answerForm.style.display = 'flex';
+        rewardBox.classList.remove('visible');
+        rewardNote.textContent = '';
+        setTimeout(() => answerInput.focus(), 120);
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      activeItem = null;
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    answerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeItem) return;
+
+      const userValue = normalizeAnswer(answerInput.value);
+      if (!userValue) {
+        formFeedback.textContent = 'Напишите ответ в поле выше.';
+        return;
+      }
+
+      const validAnswers = activeItem.answers.map(normalizeAnswer);
+
+      if (validAnswers.includes(userValue)) {
+        markDaySolved(activeItem.day);
+        formFeedback.textContent = '';
+        answerForm.style.display = 'none';
+        rewardNote.textContent = activeItem.rewardNote || '';
+        rewardBox.classList.add('visible');
+        renderCalendar();
+      } else {
+        formFeedback.textContent = 'Не совсем так — попробуйте ещё раз.';
+        answerInput.select();
+      }
+    });
+
+    /* Инициализация */
+    renderFairyLights();
+    renderCalendar();
+  </script>
+</body>
+</html>
